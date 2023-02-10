@@ -15,8 +15,8 @@ if (!empty($_POST)){
   $surnames = trim($_POST['surnames']);
   $email = trim($_POST['email']);
   $phone = trim($_POST['phone']);
-  $nacionality = trim($_POST['nacionality']);
-  $ci = $nacionality . trim($_POST['ci']);
+  $nationality = trim($_POST['nationality']);
+  $ci = $nationality . trim($_POST['ci']);
   $user  = trim($_POST['user']);
   $password = trim($_POST['password']);
   $re_password = trim($_POST['re-password']);
@@ -97,10 +97,7 @@ if (!empty($_POST)){
           <label for="phone" class="form_content_title"><span>Teléfono</span></label>
         </div>
         <div class="cedula">
-        <!-- ======================================================================================  
-        nacionality
-        ====================================================================================== -->
-          <select name="nacionality" id="ci" class="cedula_list">
+          <select name="nationality" id="ci" class="cedula_list">
             <option value="V-">V-</option>
             <option value="E-">E-</option>
           </select>
@@ -112,6 +109,7 @@ if (!empty($_POST)){
         <div class="form_content">
           <input type="text" name="user" id="user" class="form_content_input" required="">
           <label for="user" class="form_content_title"><span>Usuario</span></label>
+          <span id="user-message" class="input-message"></span>
         </div>
         <div class="form_content">
           <input type="password" name="password" id="password" class="form_content_input" required="">
@@ -131,6 +129,26 @@ if (!empty($_POST)){
   </main>
   <?php require "config/footer.php"; ?>
   <script>
+    let txtUser = document.getElementById('user');
+    txtUser.addEventListener('blur',()=>{
+      exists(txtUser.value);
+    },false)
+    const exists = (user) =>{
+      let url = "lessons/client_ajax.php";
+      let formData = new FormData();
+      formData.append("action","existsUser");
+      formData.append("user",user);
+
+      fetch(url,{
+        method: "POST",
+        body: formData
+      }).then(res => res.json())
+      .then(data =>{
+        let message = document.getElementById('user-message');
+        data.ok ? message.innerHTML = "El usuario ya existe" : message.textContent = "";
+      })
+    }
+
     let container = document.querySelector('.form'); 
     let messages = document.querySelector('.errors');
     let close = document.querySelector('.errors_close');

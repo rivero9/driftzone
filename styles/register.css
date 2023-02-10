@@ -46,7 +46,7 @@
 .form_content {
     width: 85%;
     position: relative;
-    padding: 20px 0 0;
+    padding: 18px 0 2px;
     overflow: hidden;
 }
 .form_content_title span {
@@ -57,7 +57,7 @@
     display: inline-block;
     position: absolute;
     left: 10px;
-    bottom: 5px;
+    top: 23px;
     z-index: 100;
     user-select: none;
     transition: transform .3s ease, font-size .3s ease;
@@ -74,6 +74,7 @@
     color: #222;
     z-index: 100;
     position: relative;
+    height: 31px;
 }
 .form_content_title::after {
     content: '';
@@ -82,11 +83,14 @@
     height: 3px;
     position: absolute;
     left: 0;
-    bottom: 0;
+    top: 48px;
     transform: translateX(-100%);
     transition: transform .4s ease;
     z-index: 100;
     background: #555;
+}
+.input-error::after {
+    background: #ff1744;
 }
 .form_content_input:focus + .form_content_title span,
 .form_content_input:valid + .form_content_title span {
@@ -96,6 +100,11 @@
 .form_content_input:focus + .form_content_title::after,
 .form_content_input:valid + .form_content_title::after {
     transform: translateX(0);
+}
+.form_content .input-message {
+    font-size: 14px;
+    font-weight: 100;
+    color: #ff1744;
 }
 .cedula {
     display: flex;
