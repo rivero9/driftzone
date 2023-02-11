@@ -35,15 +35,12 @@ function generateToken(){
 
 function clientRegister(array $data, $con){
     $sql = $con->prepare("INSERT INTO clientes (nombres, apellidos, email, telefono, ci, estatus, fecha_alta) VALUES (?,?,?,?,?,1,now())");
-    if($sql->execute($data)){
-        return $con->lastInsertId();
-    }
-    return 0;
+    return $sql->execute($data) ? $con->lastInsertId() : 0;
 }
 
 function userRegister(array $data, $con){
     $sql = $con->prepare("INSERT INTO usuarios (usuario, password, token, id_cliente) VALUES (?,?,?,?)");
-    return $sql->execute($data) ? true : false;
+    return $sql->execute($data) ? $con->lastInsertId() : 0;
 }
 
 function showMessages(array $errors){
@@ -56,6 +53,28 @@ function showMessages(array $errors){
         }
         echo '</ul></div>';
     }
+}
+
+function validateToken($id, $token, $con){
+    $error = "";
+    $sql = $con->prepare("SELECT id FROM usuarios WHERE id=? AND token LIKE ?  LIMIT 1");
+    $sql->execute([$id, $token]);
+    if ($sql->fetchColumn() > 0){
+        if (activeAcount($id, $con)){
+            $error = 0;
+        } else {
+            $error = "Error al activar la cuenta.";
+        }
+    } else {
+        $error = "Error: el cliente no ha sido registrado o no se encuentra
+        (tambien es posible que ya se ha activado).";
+    }
+    return $error;
+}
+
+function activeAcount($id, $con){
+    $sql = $con->prepare("UPDATE usuarios SET activo=1, token='' WHERE id=?");
+    return $sql->execute([$id]);
 }
 
 ?>

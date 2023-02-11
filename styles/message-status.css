@@ -1,0 +1,60 @@
+.header {
+    background: #171717;
+}
+.footer {
+    max-width: 100vw !important;
+    transform: translateX(0) !important;
+}
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fefefe;
+    padding: 70px 0;
+    box-sizing: content-box;
+}
+.message {
+    width: 80%;
+    max-width: 380px;
+    padding: 20px;
+    border-radius: 20px;
+    background: #fefefe;
+    box-shadow: 3px 10px 20px #cccb;
+}
+.message_img-container {
+    width: 100%;
+    text-align: center;
+}
+.message_img {
+    width: 130px;
+    height: 130px;
+    margin: auto !important;
+}
+.message_title {
+    font-size: 2em !important;
+    color: #333;
+    margin: 20px 0;
+    letter-spacing: 1px;
+    width: 100%;
+    text-align: center;
+}
+.message_text {
+    font-size: 16px !important;
+    color: #111;
+    font-weight: 100;
+    text-align: justify;
+}
+.message_text i {
+    color: #555;
+}
+.message_btn {
+    font-size: 17px !important;
+    padding: 7px 25px;
+    border-radius: 20px;
+    color: #1e88e5;
+    border: 2px solid #1e88e5;
+    display: inline-block;
+    margin: 15px auto 0 !important;
+}

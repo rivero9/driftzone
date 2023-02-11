@@ -11,13 +11,13 @@ $con = $db->connect();
 $errors = [];
 
 if (!empty($_POST)){
-  $names = trim($_POST['names']);
-  $surnames = trim($_POST['surnames']);
-  $email = trim($_POST['email']);
+  $names = utf8_decode(trim($_POST['names']));
+  $surnames = utf8_decode(trim($_POST['surnames']));
+  $email = utf8_decode(trim($_POST['email']));
   $phone = trim($_POST['phone']);
   $nationality = trim($_POST['nationality']);
   $ci = $nationality . trim($_POST['ci']);
-  $user  = trim($_POST['user']);
+  $user  = utf8_decode(trim($_POST['user']));
   $password = trim($_POST['password']);
   $re_password = trim($_POST['re-password']);
 
@@ -41,9 +41,27 @@ if (!empty($_POST)){
     $id = clientRegister([$names, $surnames, $email, $phone, $ci], $con);
   
     if ($id > 0){
+      require "lessons/mailer.php";
+      $mailer = new Mailer();
       $token = generateToken();
       $pass_hash = password_hash($password, PASSWORD_DEFAULT);
-      if (!userRegister([$user, $pass_hash, $token, $id], $con)){
+
+      $idUser = userRegister([$user, $pass_hash, $token, $id], $con);
+      if ($idUser > 0){
+        $url = SITE_URL . "/active_acount.php?id=" . $idUser . "&token=" . $token;
+        $asunto = "Active su cuenta deliveryApp";
+        $body = "<b>$names:</b> <br> Para activar su cuenta <b>deliveryApp</b> debe hacer click en el siguiente
+        enlace <a href='$url'>Activar cuenta</a>";
+
+        if($mailer->sendEmail($email, $asunto, $body)){
+          // =====================================================================
+          // "Cuenta registrada" es ? acountRegister
+          // =====================================================================
+          $token_tmp = hash_hmac("sha1", $id, KEY_TOKEN);
+          header("Location: acountRegister.php?id=$id&token=$token_tmp");
+          exit;
+        }
+      } else {
         $errors[] = "error al registrar el usuario";
       }
     }
@@ -64,6 +82,7 @@ if (!empty($_POST)){
   <link rel="stylesheet" href="styles/nicepage.css" media="screen">
   <link rel="stylesheet" href="styles/basic.css">
   <link rel="stylesheet" href="styles/register.css">
+  <script type="text/javascript" src="js/formValidate.js" defer=""></script>
   <meta name="generator" content="">
   <link id="u-theme-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
   <link id="u-page-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:200,300,400,500,600,700|Lato:100,100i,300,300i,400,400i,700,700i,900,900i|Montserrat:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i">
@@ -88,9 +107,10 @@ if (!empty($_POST)){
           <input type="text" name="surnames" id="surnames" class="form_content_input" required="">
           <label for="surnames" class="form_content_title"><span>Apellidos</span></label>
         </div>
-        <div class="form_content">
+        <div class="form_content" id="form_email">
           <input type="email" name="email" id="email" class="form_content_input" required="">
-          <label for="email" class="form_content_title"><span>Correo electrónico</span></label>
+          <label for="email" class="form_content_title email-title"><span>Correo electrónico</span></label>
+          <span id="email-message" class="input-message"></span>
         </div>
         <div class="form_content">
           <input type="tel" name="phone" id="phone" class="form_content_input" required="">
@@ -106,9 +126,9 @@ if (!empty($_POST)){
             <label for="ci" class="form_content_title"><span>C.I</span></label>
           </div>
         </div>
-        <div class="form_content">
+        <div class="form_content" id="form_user">
           <input type="text" name="user" id="user" class="form_content_input" required="">
-          <label for="user" class="form_content_title"><span>Usuario</span></label>
+          <label for="user" class="form_content_title user-title"><span>Usuario</span></label>
           <span id="user-message" class="input-message"></span>
         </div>
         <div class="form_content">
@@ -123,36 +143,10 @@ if (!empty($_POST)){
         <?php showMessages($errors) ?>
         <div class="form_content-btn">
           <input type="submit" value="Registrarse" class="form_content_btn">
-        </div>        
+        </div>
       </form>
     </div>
   </main>
   <?php require "config/footer.php"; ?>
-  <script>
-    let txtUser = document.getElementById('user');
-    txtUser.addEventListener('blur',()=>{
-      exists(txtUser.value);
-    },false)
-    const exists = (user) =>{
-      let url = "lessons/client_ajax.php";
-      let formData = new FormData();
-      formData.append("action","existsUser");
-      formData.append("user",user);
-
-      fetch(url,{
-        method: "POST",
-        body: formData
-      }).then(res => res.json())
-      .then(data =>{
-        let message = document.getElementById('user-message');
-        data.ok ? message.innerHTML = "El usuario ya existe" : message.textContent = "";
-      })
-    }
-
-    let container = document.querySelector('.form'); 
-    let messages = document.querySelector('.errors');
-    let close = document.querySelector('.errors_close');
-    close.addEventListener('click',()=> container.removeChild(messages));
-  </script>
 </body>
 </html>

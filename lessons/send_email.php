@@ -12,15 +12,15 @@ try {
     //Server settings
     $mail->SMTPDebug = SMTP::DEBUG_OFF;
     $mail->isSMTP();
-    $mail->Host       = 'smtp.gmail.com';
-    $mail->SMTPAuth   = true;
-    $mail->Username   = 'riveoj47@gmail.com';
-    $mail->Password   = 'rcyjhoxvcmhbyzir';
+    $mail->Host = MAIL_HOST;
+    $mail->SMTPAuth = true;
+    $mail->Username = MAIL_USER;
+    $mail->Password = MAIL_PASS;
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-    $mail->Port       = 465;
+    $mail->Port = MAIL_PORT;
 
     //Recipients
-    $mail->setFrom('riveoj47@gmail.com', 'restaurante');
+    $mail->setFrom(MAIL_USER, 'restaurante');
     $mail->addAddress('riveroviloria2@gmail.com', 'Joe User');
 
     //Content
