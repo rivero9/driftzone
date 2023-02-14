@@ -1,6 +1,13 @@
 .header {
     background: #111;
 }
+.header_text,
+.header_btn {
+    color: #fefefe !important;
+}
+.header_btn:hover {
+    color: #ccc !important;
+}
 /* cart */
 .shopping-cart {
     min-height: 100vh;

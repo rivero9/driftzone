@@ -25,7 +25,7 @@ if (!empty($_POST)){
     $errors[] = "Debe completar todos los campos";
   }
   if (!isEmail($email)){
-    $errors[] = "El dirección de correo no es válida";
+    $errors[] = "El dirección de correo electrónico no es válida";
   }
   if (!validatePassword($password, $re_password)){
     $errors[] = "Las contraseñas no coinciden";
@@ -67,7 +67,6 @@ if (!empty($_POST)){
     }
     else $errors[] = "error al registrar el cliente";
   }
-
 }
 
 ?>
@@ -92,7 +91,9 @@ if (!empty($_POST)){
 </head>
 <body data-home-page="Casa.html" data-home-page-title="Casa" class="u-body u-xl-mode" data-lang="es">
   <header class="header">
-    <img src="images/default-logo.png" alt="logo" class="header_logo">
+    <a href="index.php">
+      <img src="images/default-logo.png" alt="logo" class="header_logo">
+    </a>
   </header>
   <main class="container">
     <h2 class="title">Registro</h2>
@@ -145,6 +146,10 @@ if (!empty($_POST)){
           <input type="submit" value="Registrarse" class="form_content_btn">
         </div>
       </form>
+    </div>
+    <div class="other">
+      <p class="other_text">¿Ya tienes una cuenta?. 
+        <a href="login.php" class="other_link">iniciar sesión</a></p>
     </div>
   </main>
   <?php require "config/footer.php"; ?>

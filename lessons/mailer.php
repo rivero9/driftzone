@@ -28,7 +28,7 @@ class Mailer {
             $mail->Port = MAIL_PORT;
         
             //Recipients
-            $mail->setFrom(MAIL_USER, 'restaurante');
+            $mail->setFrom(MAIL_USER, 'deliveryApp');
             $mail->addAddress($email);
         
             //Content

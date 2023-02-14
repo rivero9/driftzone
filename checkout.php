@@ -9,14 +9,12 @@ require 'config/database.php';
 $db = new Database();
 $con = $db->connect();
 
-$products = isset($_SESSION['cart']['products']) ? $_SESSION['cart']['products'] : null;
+$products = $_SESSION['cart']['products'] ?? null;
 $list_cart = array();
 
 if ($products != null){
     foreach ($products as $key => $amount){
-        $sql = $con->prepare(
-            "SELECT id, nameP, price, $amount AS cantidad FROM menu WHERE id=? AND active=1 ORDER BY price DESC"
-        );
+        $sql = $con->prepare("SELECT id, nameP, price, $amount AS cantidad FROM menu WHERE id=? AND active=1 ORDER BY price DESC");
         $sql->execute([$key]);
         $list_cart[] = $sql->fetch(PDO::FETCH_ASSOC);
     }
@@ -60,7 +58,7 @@ if ($products != null){
           <tr>
             <td>Nombre</td>
             <td>Precio</td>
-            <td class="cart_table_center">Cantidad</td>
+            <td>Cantidad</td>
             <td class="cart_table_center">Subtotal</td>
             <td></td>
           </tr>
@@ -85,31 +83,31 @@ if ($products != null){
                   $total += $subtotal;
           ?>
           <tr>
-            <td><?php echo $name; ?></td>
-            <td><?php echo number_format($price, 2, '.', ',') . CURRENCY; ?></td>
+            <td><?= $name; ?></td>
+            <td><?= number_format($price, 2, '.', ',') . CURRENCY; ?></td>
             <td class="cart_table_body_amount">
-              <input type="hidden" name="cantidad" value="<?php echo $amount; ?>"
-              id="input-amount_<?php echo $_id; ?>">
+              <input type="hidden" name="cantidad" value="<?= $amount; ?>"
+              id="input-amount_<?= $_id; ?>">
               <span class="cart_table_body_amount_controls_button subtract"
               onclick="
-                let amount = document.getElementById('input-amount_<?php echo $_id; ?>');
-                updateAmount(amount.value, <?php echo $_id; ?>, 'substract', '<?php echo CURRENCY; ?>');
+                let amount = document.getElementById('input-amount_<?= $_id; ?>');
+                updateAmount(amount.value, <?= $_id; ?>, 'substract', '<?= CURRENCY; ?>');
               ">-</span>
-              <span id="amount_<?php echo $_id; ?>" class="cart_table_body_amount_value">
-                <?php echo $amount; ?>
+              <span id="amount_<?= $_id; ?>" class="cart_table_body_amount_value">
+                <?= $amount; ?>
               </span>
               <span class="cart_table_body_amount_controls_button"
               onclick="
-                let amount = document.getElementById('input-amount_<?php echo $_id; ?>');
-                updateAmount(amount.value, <?php echo $_id; ?>, 'add', <?php echo CURRENCY; ?>);
+                let amount = document.getElementById('input-amount_<?= $_id; ?>');
+                updateAmount(amount.value, <?= $_id; ?>, 'add', <?= CURRENCY; ?>);
               ">+</span>
             </td>
             <td class="cart_table_center">
-              <div id="subtotal_<?php echo $_id; ?>" name="subtotal[]">
-                <?php echo number_format($subtotal, 2, '.', ',') . CURRENCY; ?>
+              <div id="subtotal_<?= $_id; ?>" name="subtotal[]">
+                <?= number_format($subtotal, 2, '.', ',') . CURRENCY; ?>
               </div>
             </td>
-            <td><a href="#" class="delete" data-bs-id="<?php echo $_id; ?>" data-bs-toggle="modal"
+            <td><a href="#" class="delete" data-bs-id="<?= $_id; ?>" data-bs-toggle="modal"
               data-bs-target="#delete-modal"><img src="images/icons/delete.png" alt=""></a></td>
           </tr>
           <?php } ?>
@@ -118,7 +116,7 @@ if ($products != null){
           <td class="cart_table_body_total_text">Total:</td>
           <td colspan="2"></td>
           <td colspan="2">
-            <p id="total"><?php echo number_format($total, 2, '.', ',') . CURRENCY; ?></p>
+            <p id="total"><?= number_format($total, 2, '.', ',') . CURRENCY; ?></p>
           </td>
         </tr>
         <?php } ?>

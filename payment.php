@@ -7,7 +7,7 @@ require 'config/database.php';
 $db = new Database();
 $con = $db->connect();
 
-$products = isset($_SESSION['cart']['products']) ? $_SESSION['cart']['products'] : null;
+$products = $_SESSION['cart']['products'] ?? null;
 $list_cart = array();
 
 if ($products != null){
@@ -88,10 +88,10 @@ if ($products != null){
                   $total += $subtotal;
           ?>
           <tr>
-            <td><?php echo $name; ?></td>
+            <td><?= $name; ?></td>
             <td class="cart_table_center">
-              <div id="subtotal_<?php echo $_id; ?>" name="subtotal[]">
-                <?php echo number_format($subtotal, 2, '.', ',') . CURRENCY; ?>
+              <div id="subtotal_<?= $_id; ?>" name="subtotal[]">
+                <?= number_format($subtotal, 2, '.', ',') . CURRENCY; ?>
               </div>
             </td>
           </tr>
@@ -100,7 +100,7 @@ if ($products != null){
         <tr class="cart_table_body_total">
           <td class="cart_table_body_total_text">Total:</td>
           <td colspan="2">
-            <p id="total"><?php echo number_format($total, 2, '.', ',') . CURRENCY; ?></p>
+            <p id="total"><?= number_format($total, 2, '.', ',') . CURRENCY; ?></p>
           </td>
         </tr>
         <?php } ?>
@@ -108,7 +108,7 @@ if ($products != null){
     </div>
   </section>
   <?php require "config/footer.php"; ?>  
-  <script src="https://www.paypal.com/sdk/js?client-id=<?php echo CLIENT_ID; ?>&currency=<?php echo CURRENCY_ID; ?>"></script>
+  <script src="https://www.paypal.com/sdk/js?client-id=<?= CLIENT_ID; ?>&currency=<?= CURRENCY_ID; ?>"></script>
   <script>
     paypal.Buttons({
       style: {
@@ -120,7 +120,7 @@ if ($products != null){
         return actions.order.create({
           purchase_units: [{
             amount: {
-              value: <?php echo $total; ?>
+              value: <?= $total; ?>
             }
           }] 
         });

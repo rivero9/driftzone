@@ -77,4 +77,52 @@ function activeAcount($id, $con){
     return $sql->execute([$id]);
 }
 
+function login($user, $password, $con){
+    $sql = $con->prepare("SELECT id, usuario, password FROM usuarios WHERE usuario LIKE ? LIMIT 1");
+    $sql->execute([$user]);
+    if ($row = $sql->fetch(PDO::FETCH_ASSOC)){
+        if(isActive($user, $con)){
+            if (password_verify($password, $row['password'])){
+                $_SESSION['user_id'] = $row['id'];
+                $_SESSION['user_name'] = utf8_encode($row['usuario']);
+                header("Location: index.php");
+                exit;
+            }
+        } else return "El usuario no ha sido activado";
+    }
+    return "El usuario y/o contraseña son incorrectos";
+}
+function logout($user_id){
+    if ($user_id == $_SESSION['user_id']){
+        unset($_SESSION['user_id']);
+        unset($_SESSION['user_name']);
+    }
+}
+
+function isActive($user, $con){
+    $sql = $con->prepare("SELECT activo FROM usuarios WHERE usuario LIKE ? LIMIT 1");
+    $sql->execute([$user]);
+    $row = $sql->fetch(PDO::FETCH_ASSOC);
+    return $row['activo'] == 1 ? true : false;
+}
+
+function passwordRequest($user_id, $con){
+    $token = generateToken();
+
+    $sql = $con->prepare("UPDATE usuarios SET token_password=?, password_request=1 WHERE id=?");
+    return $sql->execute([$token, $user_id]) ? $token : null;
+}
+
+function verifyTokenRequest($user_id, $token, $con){
+    $sql = $con->prepare("SELECT id FROM usuarios WHERE id=? AND token_password LIKE ? AND password_request=1 LIMIT 1");
+    $sql->execute([$user_id, $token]);
+    return $sql->fetchColumn() > 0 ? true : false;
+}
+
+function updatePassword($user_id, $password, $con){
+    $sql = $con->prepare("UPDATE usuarios SET password=?, token_password='', password_request=0 WHERE id=?");
+    return $sql->execute([$password, $user_id]) ? true : false;
+}
+
+
 ?>

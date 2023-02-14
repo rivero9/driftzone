@@ -6,10 +6,10 @@ require "../config/database.php";
 if (isset($_POST['action'])){
     
     $action = $_POST['action'];
-    $id = isset($_POST['id']) ? $_POST['id'] : 0;
+    $id = $_POST['id'] ?? 0;
 
     if ($action == "update"){
-        $amount = isset($_POST['amount']) ? $_POST['amount'] : 0;
+        $amount = $_POST['amount'] ?? 0;
         $data['id'] = $id;
         $result = add($id, $amount);
         if ($result > 0) $data['ok'] = true;

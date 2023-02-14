@@ -18,7 +18,7 @@ $result = $sql->fetchAll(PDO::FETCH_ASSOC);
   <meta charset="utf-8">
   <meta name="keywords" content="">
   <meta name="description" content="">
-  <title>Casa</title>
+  <title>deliveryApp</title>
   <link rel="stylesheet" href="styles/nicepage.css" media="screen">
   <link rel="stylesheet" href="styles/Casa.css" media="screen">
   <link rel="stylesheet" href="styles/shoppingCar.css" media="screen">
@@ -169,17 +169,17 @@ $result = $sql->fetchAll(PDO::FETCH_ASSOC);
             if (!file_exists($imageI)) $imageI = "image/default-image.jpg";
 
             ?>
-            <img src="<?php echo $imageI; ?>" alt="hamburguesa" class="card_img">
+            <img src="<?= $imageI; ?>" alt="hamburguesa" class="card_img">
             <div class="card_header">
-              <h3 class="card_title"><?php echo utf8_encode($row['nameP']) . " / " . $row['price'] . "$" ?></h3>
-              <button type="button" data-bs-id="<?php echo $idI; ?>" data-bs-toggle="modal"
+              <h3 class="card_title"><?= utf8_encode($row['nameP']) . " / " . $row['price'] . "$" ?></h3>
+              <button type="button" data-bs-id="<?= $idI; ?>" data-bs-toggle="modal"
               data-bs-target="#modal-details" class="card_info"
-              onclick="vewDetails('<?php echo $idI; ?>','<?php echo $token_tmp; ?>','<?php echo $imageI; ?>','<?php echo utf8_encode($row['nameP']); ?>','<?php echo $row['price']; ?>','<?php echo utf8_encode($row['description']); ?>')">
+              onclick="vewDetails('<?= $idI; ?>','<?= $token_tmp; ?>','<?= $imageI; ?>','<?= utf8_encode($row['nameP']); ?>','<?= $row['price']; ?>','<?= utf8_encode($row['description']); ?>')">
                 <img src="images/icons/i.png" alt="info">
               </button>
             </div>
             <button class="card_btn" onclick="
-              addProduct('<?php echo $idI; ?>', '<?php echo $token_tmp; ?>');
+              addProduct('<?= $idI; ?>', '<?= $token_tmp; ?>');
             ">agregar al carrito</button>
           </div>
           <?php 
@@ -225,17 +225,17 @@ $result = $sql->fetchAll(PDO::FETCH_ASSOC);
             if (!file_exists($imageII)) $imageII = "image/default-image.jpg";
 
             ?>
-            <img src="<?php echo $imageII; ?>" alt="pizza" class="card_img">
+            <img src="<?= $imageII; ?>" alt="pizza" class="card_img">
             <div class="card_header">
-              <h3 class="card_title"><?php echo utf8_encode($row['nameP']) . " / " . $row['price'] . "$" ?></h3>
-              <button  data-bs-id="<?php echo $idII; ?>" data-bs-toogle="modal" data-bs-target="modal-details"
+              <h3 class="card_title"><?= utf8_encode($row['nameP']) . " / " . $row['price'] . "$" ?></h3>
+              <button  data-bs-id="<?= $idII; ?>" data-bs-toogle="modal" data-bs-target="modal-details"
               type="button" class="card_info"
-              onclick="vewDetails('<?php echo $idII; ?>','<?php echo $token_tmpII; ?>','<?php echo $imageII; ?>','<?php echo utf8_encode($row['nameP']); ?>','<?php echo $row['price']; ?>','<?php echo utf8_encode($row['description']); ?>')">
+              onclick="vewDetails('<?= $idII; ?>','<?= $token_tmpII; ?>','<?= $imageII; ?>','<?= utf8_encode($row['nameP']); ?>','<?= $row['price']; ?>','<?= utf8_encode($row['description']); ?>')">
                 <img src="images/icons/i.png" alt="info">
               </button>
             </div>
             <button class="card_btn" onclick="
-              addProduct('<?php echo $idII; ?>', '<?php echo $token_tmpII; ?>');
+              addProduct('<?= $idII; ?>', '<?= $token_tmpII; ?>');
             ">agregar al carrito</button>
           </div>
           <?php 
@@ -281,17 +281,17 @@ $result = $sql->fetchAll(PDO::FETCH_ASSOC);
             if (!file_exists($imageIII)) $imageIII = "image/default-image.jpg";
 
             ?>
-            <img src="<?php echo $imageIII; ?>" alt="plato fuerte" class="card_img">
+            <img src="<?= $imageIII; ?>" alt="plato fuerte" class="card_img">
             <div class="card_header">
-              <h3 class="card_title"><?php echo utf8_encode($row['nameP']) . " / " . $row['price'] . "$" ?></h3>
-              <button  data-bs-id="<?php echo $idIII; ?>" data-bs-toogle="modal" data-bs-target="modal-details"
+              <h3 class="card_title"><?= utf8_encode($row['nameP']) . " / " . $row['price'] . "$" ?></h3>
+              <button  data-bs-id="<?= $idIII; ?>" data-bs-toogle="modal" data-bs-target="modal-details"
               type="button" class="card_info"
-              onclick="vewDetails('<?php echo $idIII; ?>','<?php echo $token_tmpIII; ?>','<?php echo $imageIII; ?>','<?php echo utf8_encode($row['nameP']); ?>','<?php echo $row['price']; ?>','<?php echo utf8_encode($row['description']); ?>')">
+              onclick="vewDetails('<?= $idIII; ?>','<?= $token_tmpIII; ?>','<?= $imageIII; ?>','<?= utf8_encode($row['nameP']); ?>','<?= $row['price']; ?>','<?= utf8_encode($row['description']); ?>')">
                 <img src="images/icons/i.png" alt="info">
               </button>
             </div>
             <button class="card_btn" onclick="
-              addProduct('<?php echo $idIII; ?>', '<?php echo $token_tmpIII; ?>');
+              addProduct('<?= $idIII; ?>', '<?= $token_tmpIII; ?>');
             ">agregar al carrito</button>
           </div>
           <?php 

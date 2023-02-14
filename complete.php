@@ -6,7 +6,7 @@ require 'config/database.php';
 $db = new Database();
 $con = $db->connect();
 
-$id_transaction = isset($_GET['key']) ? $_GET['key'] : null;
+$id_transaction = $_GET['key'] ?? null;
 $error = "";
 
 if ($id_transaction == null) $error = "Error al realizar la petición";
@@ -165,7 +165,7 @@ else {
 <section class="container-facture">
     <?php if (strlen($error) > 0){ ?>
     <div class="container_message-error">
-        <h3 class="container_message-error_content"><?php echo $error; ?></h3>
+        <h3 class="container_message-error_content"><?= $error; ?></h3>
     </div>
     <?php } else { ?>
     <article class="container">
@@ -180,8 +180,10 @@ else {
                 <div class="facture_header_info-client">
                     <h6 class="facture_header_info-client_text">Información del Cliente</h6>
                     <p class="facture_header_info-client_text">Cliente: José Rivero</p>
-                    <p class="facture_header_info-client_text">FECHA: <?php echo $date; ?></p>
-                    <p class="facture_header_info-client_text">REF: <?php echo $id_transaction; ?></p>
+                    <p class="facture_header_info-client_text">C.I: 31.695.349</p>
+                    <p class="facture_header_info-client_text">Teléfono: 04129219793</p>
+                    <p class="facture_header_info-client_text">FECHA: <?= $date; ?></p>
+                    <p class="facture_header_info-client_text">REF: <?= $id_transaction; ?></p>
                 </div>
             </div>
             <div class="facture_body">
@@ -190,8 +192,8 @@ else {
                 $name = utf8_encode($row_det['nombre']);
                 $amount = $row_det['cantidad']; ?>
                 <div class="facture_body_info">
-                    <p class="facture_body_info_content"><?php echo $name . " x " . $amount; ?></p>
-                    <p class="facture_body_info_subtotal"><?php echo number_format($price, 2, '.', ',') . CURRENCY; ?></p>
+                    <p class="facture_body_info_content"><?= $name . " x " . $amount; ?></p>
+                    <p class="facture_body_info_subtotal"><?= number_format($price, 2, '.', ',') . CURRENCY; ?></p>
                 </div>
                 <?php } ?>
             </div>
@@ -199,7 +201,7 @@ else {
                 <div class="facture_footer_total">
                     <p class="facture_footer_total_title">TOTAL:</p>
                     <div class="facture_footer_total_content">
-                        <span class="usd"><?php echo number_format($total, 2, '.', ',') . CURRENCY; ?></span>
+                        <span class="usd"><?= number_format($total, 2, '.', ',') . CURRENCY; ?></span>
                     </div>
                 </div>
                 <div class="facture_footer_status">

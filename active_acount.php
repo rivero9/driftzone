@@ -4,8 +4,8 @@ require 'config/config.php';
 require 'config/database.php';
 require 'lessons/client_functions.php';
 
-$id = isset($_GET['id']) ? $_GET['id'] : '';
-$token = isset($_GET['token']) ? $_GET['token'] : '';
+$id = $_GET['id'] ?? '';
+$token = $_GET['token'] ?? '';
 
 if ($id == '' || $token == ''){
     header('Location: index.php');
@@ -24,7 +24,7 @@ $error = validateToken($id, $token, $con);
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Activar cuenta</title>
     <link rel="stylesheet" href="styles/nicepage.css">
     <link rel="stylesheet" href="styles/basic.css">
     <link rel="stylesheet" href="styles/message-status.css">
@@ -32,7 +32,9 @@ $error = validateToken($id, $token, $con);
 <body>
     <header>
         <div class="header">
-            <img src="images/default-logo.png" alt="logo" class="header_logo">
+            <a href="index.php">
+                <img src="images/default-logo.png" alt="logo" class="header_logo">
+            </a>
         </div>
     </header>
     <main class="container">
@@ -44,7 +46,7 @@ $error = validateToken($id, $token, $con);
             <h1 class="message_title">Cuenta Activada</h1>
             <a href="index.php" class="message_btn">Iniciar sesión</a>
             <?php } else { ?>
-            <p class="message_text"><?php echo $error; ?></p>
+            <p class="message_text"><?= $error; ?></p>
             <a href="index.php" class="message_btn">Inicio</a>
             <?php } ?>
         </article>
