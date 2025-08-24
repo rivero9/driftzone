@@ -2,10 +2,10 @@
 
 class Database {
 
-    private $hostname = "localhost";
-    private $database = "restaurante";
-    private $username = "root";
-    private $password = "";
+    private $hostname = DB_HOST;
+    private $database = DB_NAME;
+    private $username = DB_USER;
+    private $password = DB_PASS;
     private $charset = "utf8";
 
     function connect()

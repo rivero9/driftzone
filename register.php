@@ -1,157 +1,126 @@
 <?php
 
-require 'config/config.php';
-require 'config/database.php';
-require 'lessons/client_functions.php';
-
-// conection
-$db = new Database();
-$con = $db->connect();
-
-$errors = [];
-
-if (!empty($_POST)){
-  $names = utf8_decode(trim($_POST['names']));
-  $surnames = utf8_decode(trim($_POST['surnames']));
-  $email = utf8_decode(trim($_POST['email']));
-  $phone = trim($_POST['phone']);
-  $nationality = trim($_POST['nationality']);
-  $ci = $nationality . trim($_POST['ci']);
-  $user  = utf8_decode(trim($_POST['user']));
-  $password = trim($_POST['password']);
-  $re_password = trim($_POST['re-password']);
-
-  if (isNull([$names, $surnames, $email, $phone, $ci, $user, $password, $re_password])){
-    $errors[] = "Debe completar todos los campos";
-  }
-  if (!isEmail($email)){
-    $errors[] = "El dirección de correo electrónico no es válida";
-  }
-  if (!validatePassword($password, $re_password)){
-    $errors[] = "Las contraseñas no coinciden";
-  }
-  if (validateUser($user, $con)){
-    $errors[] = "El nombre de usuario $user ya existe";
-  }
-  if (validateEmail($email, $con)){
-    $errors[] = "El correo electrónico $email ya existe";
-  }
-
-  if (count($errors) == 0){
-    $id = clientRegister([$names, $surnames, $email, $phone, $ci], $con);
-  
-    if ($id > 0){
-      require "lessons/mailer.php";
-      $mailer = new Mailer();
-      $token = generateToken();
-      $pass_hash = password_hash($password, PASSWORD_DEFAULT);
-
-      $idUser = userRegister([$user, $pass_hash, $token, $id], $con);
-      if ($idUser > 0){
-        $url = SITE_URL . "/active_acount.php?id=" . $idUser . "&token=" . $token;
-        $asunto = "Active su cuenta deliveryApp";
-        $body = "<b>$names:</b> <br> Para activar su cuenta <b>deliveryApp</b> debe hacer click en el siguiente
-        enlace <a href='$url'>Activar cuenta</a>";
-
-        if($mailer->sendEmail($email, $asunto, $body)){
-          // =====================================================================
-          // "Cuenta registrada" es ? acountRegister
-          // =====================================================================
-          $token_tmp = hash_hmac("sha1", $id, KEY_TOKEN);
-          header("Location: acountRegister.php?id=$id&token=$token_tmp");
-          exit;
-        }
-      } else {
-        $errors[] = "error al registrar el usuario";
-      }
-    }
-    else $errors[] = "error al registrar el cliente";
-  }
-}
+require "config/config.php";
 
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta charset="utf-8">
-  <meta name="keywords" content="">
-  <meta name="description" content="">
-  <title>Registro</title>
-  <link rel="stylesheet" href="styles/nicepage.css" media="screen">
-  <link rel="stylesheet" href="styles/basic.css">
-  <link rel="stylesheet" href="styles/register.css">
-  <script type="text/javascript" src="js/formValidate.js" defer=""></script>
-  <meta name="generator" content="">
-  <link id="u-theme-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
-  <link id="u-page-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:200,300,400,500,600,700|Lato:100,100i,300,300i,400,400i,700,700i,900,900i|Montserrat:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i">
-  <meta name="theme-color" content="#478ac9">
-  <meta property="og:title" content="Casa">
-  <meta property="og:type" content="website">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario - Drift Zone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="<?= SITE_URL; ?>/styles/basic.css">
+    <script src="<?= SITE_URL; ?>/js/register.js" defer></script>
 </head>
-<body data-home-page="Casa.html" data-home-page-title="Casa" class="u-body u-xl-mode" data-lang="es">
-  <header class="header">
-    <a href="index.php">
-      <img src="images/default-logo.png" alt="logo" class="header_logo">
-    </a>
-  </header>
-  <main class="container">
-    <h2 class="title">Registro</h2>
-    <div class="form-container">
-        <p class="text">Detallles de usuario</p>
-      <form action="register.php" method="post" autocomplete="off" class="form">
-        <div class="form_content">
-          <input type="text" name="names" id="names" class="form_content_input" required="">
-          <label for="names" class="form_content_title"><span>Nombres</span></label>
+
+<body class="bg-gray-950 text-gray-100">
+    <?php include "templates/header.php"; ?>
+
+    <main class="flex items-center justify-center min-h-screen p-4 pt-[170px] pb-[100px]">
+        <div class="relative w-full max-w-2xl mx-auto p-[5px] rounded-lg gradient-neon-pink">
+            <div class="bg-gray-900 rounded-lg p-8 shadow-xl relative z-10">
+                <h2 class="text-3xl font-bold text-center header-title mb-6">Registro de Usuario</h2>
+
+                <div id="general-error" class="text-center text-pink-400 font-semibold text-sm mb-4"></div>
+
+                <form id="register-form" method="POST" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="names" class="block text-sm font-medium text-gray-400 mb-1">Nombres:</label>
+                            <div class="relative rounded-md shadow-sm">
+                                <input type="text" id="names" name="names" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                                <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-id-card"></i></span>
+                            </div>
+                            <span id="names-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                        </div>
+                        <div>
+                            <label for="surnames" class="block text-sm font-medium text-gray-400 mb-1">Apellidos:</label>
+                            <div class="relative rounded-md shadow-sm">
+                                <input type="text" id="surnames" name="surnames" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                                <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-id-card"></i></span>
+                            </div>
+                            <span id="surnames-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-400 mb-1">Correo Electrónico:</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="email" id="email" name="email" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                            <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-envelope"></i></span>
+                        </div>
+                        <span id="email-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-400 mb-1">Teléfono:</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="tel" id="phone" name="phone" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                            <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-phone"></i></span>
+                        </div>
+                        <span id="phone-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="ci" class="block text-sm font-medium text-gray-400 mb-1">Cédula de Identidad:</label>
+                        <div class="relative rounded-md shadow-sm flex">
+                            <select name="nationality" id="nationality" class="rounded-l-md bg-gray-800 border border-r-0 border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300">
+                                <option value="V">V</option>
+                                <option value="E">E</option>
+                                <option value="J">J</option>
+                                <option value="G">G</option>
+                                <option value="P">P</option>
+                            </select>
+                            <input type="text" id="ci" name="ci" class="w-full rounded-r-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                            <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-fingerprint"></i></span>
+                        </div>
+                        <span id="ci-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="user" class="block text-sm font-medium text-gray-400 mb-1">Nombre de Usuario:</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="text" id="user" name="user" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                            <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-user"></i></span>
+                        </div>
+                        <span id="user-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-400 mb-1">Contraseña:</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="password" id="password" name="password" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 pr-10 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                            <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500 cursor-pointer" id="toggle-password"><i class="fas fa-eye-slash"></i></span>
+                        </div>
+                        <span id="password-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <label for="re-password" class="block text-sm font-medium text-gray-400 mb-1">Confirmar Contraseña:</label>
+                        <div class="relative rounded-md shadow-sm">
+                            <input type="password" id="re-password" name="re-password" class="w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 pr-10 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 transition-colors duration-300" required>
+                            <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500 cursor-pointer" id="toggle-re-password"><i class="fas fa-eye-slash"></i></span>
+                        </div>
+                        <span id="re-password-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+                    </div>
+
+                    <div>
+                        <button type="submit" id="submit-btn" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-full shadow-sm text-sm font-bold text-white gradient-neon-pink hover:gradient-neon-pink-hover focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-pink-500">
+                            <span id="button-text">Registrarme</span>
+                            <span id="button-loader" class="hidden"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-6 text-center text-sm space-y-2">
+                    <p class="text-gray-400">¿Ya tienes una cuenta? <a href="<?= getView('iniciar-sesion') ?>" class="font-medium text-pink-500 hover:text-pink-400">Ingresar</a></p>
+                </div>
+            </div>
         </div>
-        <div class="form_content">
-          <input type="text" name="surnames" id="surnames" class="form_content_input" required="">
-          <label for="surnames" class="form_content_title"><span>Apellidos</span></label>
-        </div>
-        <div class="form_content" id="form_email">
-          <input type="email" name="email" id="email" class="form_content_input" required="">
-          <label for="email" class="form_content_title email-title"><span>Correo electrónico</span></label>
-          <span id="email-message" class="input-message"></span>
-        </div>
-        <div class="form_content">
-          <input type="tel" name="phone" id="phone" class="form_content_input" required="">
-          <label for="phone" class="form_content_title"><span>Teléfono</span></label>
-        </div>
-        <div class="cedula">
-          <select name="nationality" id="ci" class="cedula_list">
-            <option value="V-">V-</option>
-            <option value="E-">E-</option>
-          </select>
-          <div class="form_content form_content-ci">
-            <input type="text" name="ci" id="ci" class="form_content_input" required="">
-            <label for="ci" class="form_content_title"><span>C.I</span></label>
-          </div>
-        </div>
-        <div class="form_content" id="form_user">
-          <input type="text" name="user" id="user" class="form_content_input" required="">
-          <label for="user" class="form_content_title user-title"><span>Usuario</span></label>
-          <span id="user-message" class="input-message"></span>
-        </div>
-        <div class="form_content">
-          <input type="password" name="password" id="password" class="form_content_input" required="">
-          <label for="password" class="form_content_title"><span>Contraseña</span></label>
-        </div>
-        <div class="form_content">
-          <input type="password" name="re-password" id="re-password" class="form_content_input" required="">
-          <label for="re-password" class="form_content_title"><span>Repetir contraseña</span></label>
-        </div>
-        <i><b>Nota:</b> Todos los datos son obligatorios</i>
-        <?php showMessages($errors) ?>
-        <div class="form_content-btn">
-          <input type="submit" value="Registrarse" class="form_content_btn">
-        </div>
-      </form>
-    </div>
-    <div class="other">
-      <p class="other_text">¿Ya tienes una cuenta?. 
-        <a href="login.php" class="other_link">iniciar sesión</a></p>
-    </div>
-  </main>
-  <?php require "config/footer.php"; ?>
+    </main>
+    <?php include "templates/footer.php"; ?>
 </body>
+
 </html>

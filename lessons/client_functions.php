@@ -1,128 +1,145 @@
 <?php
 
-function isNull(array $data){
-    foreach ($data as $element){
-        if (strlen(trim($element)) < 1){
+/**
+ * Valida que un array de campos no esté vacío.
+ *
+ * @param array $fields Array de campos a validar.
+ * @return bool Retorna true si al menos un campo está vacío, false si todos tienen contenido.
+ */
+function isNull(array $fields): bool {
+    foreach ($fields as $field) {
+        if (trim($field) === '') {
             return true;
         }
     }
     return false;
 }
 
-function isEmail($email){
-    return filter_var($email, FILTER_VALIDATE_EMAIL) ? true : false;
+/**
+ * Valida el formato de una dirección de correo electrónico.
+ *
+ * @param string $email
+ * @return bool
+ */
+function isEmail(string $email): bool {
+    return filter_var($email, FILTER_VALIDATE_EMAIL);
 }
 
-function validatePassword($pwd, $re_pwd){
-    return strcmp($pwd, $re_pwd) === 0 ? true : false;
+/**
+ * Valida que las contraseñas coincidan y cumplan con una longitud mínima.
+ *
+ * @param string $password
+ * @param string $re_password
+ * @param int $minLength
+ * @return bool
+ */
+function validatePassword(string $password, string $re_password, int $minLength = 8): bool {
+    if (strlen($password) < $minLength) {
+        return false;
+    }
+    return $password === $re_password;
 }
 
-function validateUser($user, $con){
-    $sql = $con->prepare("SELECT id FROM usuarios WHERE usuario LIKE ? LIMIT 1");
+/**
+ * Valida el formato de un número de teléfono (ej. 04141234567 o 02121234567).
+ *
+ * @param string $phone
+ * @return bool
+ */
+function validatePhone(string $phone): bool {
+    return preg_match("/^(\+?58|0)?[24]\d{9}$/", trim($phone));
+}
+
+/**
+ * Valida el formato de una cédula de identidad para Venezuela (ej. V12345678).
+ *
+ * @param string $ci
+ * @return bool
+ */
+function validateCi(string $ci): bool {
+    return preg_match("/^[VEJGP]\d{6,8}$/", trim($ci));
+}
+
+/**
+ * Revisa si el nombre de usuario ya existe en la base de datos.
+ *
+ * @param string $user
+ * @param PDO $con
+ * @return bool
+ */
+function validateUserExists(string $user, PDO $con): bool {
+    $sql = $con->prepare("SELECT COUNT(*) FROM usuarios WHERE usuario = ? LIMIT 1");
     $sql->execute([$user]);
-    return $sql->fetchColumn() > 0 ? true : false;
+    return $sql->fetchColumn() > 0;
 }
 
-function validateEmail($email, $con){
-    $sql = $con->prepare("SELECT id FROM clientes WHERE email LIKE ? LIMIT 1");
+/**
+ * Revisa si el email ya existe en la base de datos.
+ *
+ * @param string $email
+ * @param PDO $con
+ * @return bool
+ */
+function validateEmailExists(string $email, PDO $con): bool {
+    $sql = $con->prepare("SELECT COUNT(*) FROM usuarios WHERE email = ? LIMIT 1");
     $sql->execute([$email]);
-    return $sql->fetchColumn() > 0 ? true : false;
+    return $sql->fetchColumn() > 0;
 }
 
-function generateToken(){
-    return md5(uniqid(mt_rand(), false));
+/**
+ * Genera un token aleatorio para la activación o recuperación.
+ *
+ * @return string
+ */
+function generateToken(): string {
+    return bin2hex(random_bytes(16));
 }
 
-function clientRegister(array $data, $con){
-    $sql = $con->prepare("INSERT INTO clientes (nombres, apellidos, email, telefono, ci, estatus, fecha_alta) VALUES (?,?,?,?,?,1,now())");
-    return $sql->execute($data) ? $con->lastInsertId() : 0;
+/**
+ * Registra un nuevo cliente y devuelve su ID.
+ *
+ * @param array $data_client
+ * @param PDO $con
+ * @return int
+ */
+function clientRegister(array $data_client, PDO $con): int {
+    $sql = $con->prepare("INSERT INTO clientes (nombres, apellidos, telefono, ci, id_usuario, fecha_creacion) VALUES (?, ?, ?, ?, ?, NOW())");
+    $sql->execute($data_client);
+    return $con->lastInsertId();
 }
 
-function userRegister(array $data, $con){
-    $sql = $con->prepare("INSERT INTO usuarios (usuario, password, token, id_cliente) VALUES (?,?,?,?)");
-    return $sql->execute($data) ? $con->lastInsertId() : 0;
+/**
+ * Registra el usuario con su cliente y devuelve el ID del usuario.
+ *
+ * @param array $data_user
+ * @param PDO $con
+ * @return int
+ */
+function userRegister(array $data_user, PDO $con): int {
+    $sql = $con->prepare("INSERT INTO usuarios (usuario, email, password, token_activation) VALUES (?, ?, ?, ?)");
+    $sql->execute($data_user);
+    return $con->lastInsertId();
 }
 
-function showMessages(array $errors){
-    if (count($errors) > 0){
-        echo '<div class="errors">
-                <span class="errors_close">x</span>
-                <ul class="errors_list">';
-        foreach ($errors as $error){
-            echo "<li>$error</li>";
-        }
-        echo '</ul></div>';
-    }
-}
 
-function validateToken($id, $token, $con){
-    $error = "";
-    $sql = $con->prepare("SELECT id FROM usuarios WHERE id=? AND token LIKE ?  LIMIT 1");
-    $sql->execute([$id, $token]);
-    if ($sql->fetchColumn() > 0){
-        if (activeAcount($id, $con)){
-            $error = 0;
-        } else {
-            $error = "Error al activar la cuenta.";
-        }
-    } else {
-        $error = "Error: el cliente no ha sido registrado o no se encuentra
-        (tambien es posible que ya se ha activado).";
-    }
-    return $error;
-}
-
-function activeAcount($id, $con){
-    $sql = $con->prepare("UPDATE usuarios SET activo=1, token='' WHERE id=?");
-    return $sql->execute([$id]);
-}
-
-function login($user, $password, $con){
-    $sql = $con->prepare("SELECT id, usuario, password FROM usuarios WHERE usuario LIKE ? LIMIT 1");
-    $sql->execute([$user]);
-    if ($row = $sql->fetch(PDO::FETCH_ASSOC)){
-        if(isActive($user, $con)){
-            if (password_verify($password, $row['password'])){
-                $_SESSION['user_id'] = $row['id'];
-                $_SESSION['user_name'] = utf8_encode($row['usuario']);
-                header("Location: index.php");
-                exit;
-            }
-        } else return "El usuario no ha sido activado";
-    }
-    return "El usuario y/o contraseña son incorrectos";
-}
-function logout($user_id){
-    if ($user_id == $_SESSION['user_id']){
-        unset($_SESSION['user_id']);
-        unset($_SESSION['user_name']);
-    }
-}
-
-function isActive($user, $con){
-    $sql = $con->prepare("SELECT activo FROM usuarios WHERE usuario LIKE ? LIMIT 1");
-    $sql->execute([$user]);
+function login($email, $password, $con) {
+    $sql = $con->prepare("SELECT id, usuario, password, activo, es_admin FROM usuarios WHERE email=? LIMIT 1");
+    $sql->execute([$email]);
     $row = $sql->fetch(PDO::FETCH_ASSOC);
-    return $row['activo'] == 1 ? true : false;
+
+    if ($row) {
+        if (password_verify($password, $row['password'])) {
+            if ($row['activo'] == 1) {
+                // Autenticación exitosa
+                $_SESSION['user_id'] = $row['id'];
+                $_SESSION['es_admin'] = $row['es_admin'];
+                $_SESSION['user_name'] = $row['usuario'];
+                return ['success' => true, 'error' => null];
+            } else {
+                return ['success' => false, 'error' => 'Tu cuenta aún no ha sido activada.'];
+            }
+        }
+    }
+    
+    return ['success' => false, 'error' => 'El email o la contraseña son incorrectos.'];
 }
-
-function passwordRequest($user_id, $con){
-    $token = generateToken();
-
-    $sql = $con->prepare("UPDATE usuarios SET token_password=?, password_request=1 WHERE id=?");
-    return $sql->execute([$token, $user_id]) ? $token : null;
-}
-
-function verifyTokenRequest($user_id, $token, $con){
-    $sql = $con->prepare("SELECT id FROM usuarios WHERE id=? AND token_password LIKE ? AND password_request=1 LIMIT 1");
-    $sql->execute([$user_id, $token]);
-    return $sql->fetchColumn() > 0 ? true : false;
-}
-
-function updatePassword($user_id, $password, $con){
-    $sql = $con->prepare("UPDATE usuarios SET password=?, token_password='', password_request=0 WHERE id=?");
-    return $sql->execute([$password, $user_id]) ? true : false;
-}
-
-
-?>

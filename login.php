@@ -1,84 +1,73 @@
 <?php
 
-require 'config/config.php';
-require 'config/database.php';
-require 'lessons/client_functions.php';
+require "config/config.php";
 
-// conection
-$db = new Database();
-$con = $db->connect();
-
-$errors = [];
-
-if (!empty($_POST)){
-  $user  = utf8_decode(trim($_POST['user']));
-  $password = trim($_POST['password']);
-
-  if (isNull([$user, $password])){
-    $errors[] = "Debe completar todos los campos";
-  }
-
-  if(count($errors) == 0){
-    $errors[] = login($user, $password, $con);
-  }
-
+if (isset($_SESSION['user_id'])) {
+  header("Location: " . getView(''));
+  exit;
 }
 
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta charset="utf-8">
-  <meta name="keywords" content="">
-  <meta name="description" content="">
-  <title>Iniciar sesión</title>
-  <link rel="stylesheet" href="styles/nicepage.css" media="screen">
-  <link rel="stylesheet" href="styles/basic.css">
-  <link rel="stylesheet" href="styles/form.css">
-  <meta name="generator" content="">
-  <link id="u-theme-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
-  <link id="u-page-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:200,300,400,500,600,700|Lato:100,100i,300,300i,400,400i,700,700i,900,900i|Montserrat:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i">
-  <meta name="theme-color" content="#478ac9">
-  <meta property="og:title" content="Casa">
-  <meta property="og:type" content="website">
+  <title>Iniciar sesión - Drift Zone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="<?= SITE_URL; ?>/styles/basic.css">
 </head>
-<body data-home-page="Casa.html" data-home-page-title="Casa" class="u-body u-xl-mode" data-lang="es">
-  <header class="header">
-    <a href="index.php">
-      <img src="images/default-logo.png" alt="logo" class="header_logo">
-    </a>
-  </header>
-  <main class="container">
-    <h2 class="title">Iniciar sesión</h2>
-    <div class="form-container">
-      <?php showMessages($errors) ?>
-      <form action="login.php" method="post" autocomplete="off" class="login-form">
-        <div class="form_content">
-          <input type="text" name="user" id="user" class="form_content_input" required="">
-          <label for="user" class="form_content_title"><span>Usuario</span></label>
+
+<body class="bg-gray-950 text-gray-100">
+  <?php include "templates/header.php"; ?>
+
+  <main class="flex items-center justify-center min-h-screen p-4 pt-[170px] pb-[100px]">
+    <div class="relative w-full max-w-md mx-auto p-[5px] rounded-lg gradient-neon-pink">
+      <div class="bg-gray-900 rounded-lg p-8 shadow-xl relative z-10">
+        <h2 class="text-3xl font-bold text-center header-title mb-6">Iniciar sesión</h2>
+
+        <div id="general-error" class="error text-center text-pink-400 font-semibold text-sm mb-4"></div>
+
+        <form id="login-form" method="post" autocomplete="off" class="space-y-6">
+          <input type="hidden" name="process" value="<?= $process ?>">
+
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-400 mb-1">Email</label>
+            <div class="relative rounded-md shadow-sm">
+              <input type="email" name="email" id="email" class="block w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 transition-colors duration-300" required>
+              <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500"><i class="fas fa-envelope"></i></span>
+            </div>
+            <span id="email-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+          </div>
+
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-400 mb-1">Contraseña</label>
+            <div class="relative rounded-md shadow-sm">
+              <input type="password" name="password" id="password" class="block w-full rounded-md bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2 transition-colors duration-300" required>
+              <span class="absolute right-0 top-0 mt-3 mr-4 text-gray-500 cursor-pointer" id="toggle-password"><i class="fas fa-eye-slash"></i></span>
+            </div>
+            <span id="password-error" class="error text-pink-400 font-semibold text-xs mt-1 block"></span>
+          </div>
+
+          <div class="form_content-btn">
+            <button type="submit" id="submit-btn" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-full shadow-sm text-sm font-bold text-white gradient-neon-pink hover:gradient-neon-pink-hover focus:outline-none focus:ring-1 focus:ring-offset-2 focus:ring-pink-500">
+              <span id="button-text">Ingresar</span>
+              <span id="button-loader" class="hidden"><i class="fas fa-spinner fa-spin"></i></span>
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-6 text-center text-sm space-y-2">
+          <a href="<?= getView('recuperar-contrasena') ?>" class="block text-pink-500 hover:text-pink-400">¿Olvidaste tu contraseña?</a>
+          <p class="text-gray-400">¿No tienes una cuenta? <a href="<?= getView('registro') ?>" class="font-medium text-pink-500 hover:text-pink-400">Registrarse</a></p>
         </div>
-        <div class="form_content">
-          <input type="password" name="password" id="password" class="form_content_input" required="">
-          <label for="password" class="form_content_title"><span>Contraseña</span></label>
-        </div>
-        <div class="form_content-btn">
-          <button type="submit" class="form_content_btn">Ingresar</button>
-        </div>
-      </form>
-    </div>
-    <div class="other">
-      <a href="recupera.php" class="other_link">¿Olvidaste tu contraseña?</a>
-      <p class="other_text">/ ¿No tienes cuenta?. 
-      <a href="register.php" class="other_link">registrarse</a></p>
+      </div>
     </div>
   </main>
-  <?php require "config/footer.php"; ?>
-  <script>
-    let container = document.querySelector('.form-container');
-    let messages = document.querySelector('.errors');
-    let close = document.querySelector('.errors_close');
-    close.addEventListener('click',()=> container.removeChild(messages));
-  </script>
+  <script src="<?= SITE_URL; ?>/js/login.js" defer></script>
+  <?php include "templates/footer.php"; ?>
 </body>
+
 </html>

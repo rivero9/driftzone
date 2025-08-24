@@ -2,97 +2,128 @@
 
 require 'config/config.php';
 require 'config/database.php';
-require 'lessons/client_functions.php';
 
-$id = $_GET['id'] ?? $_POST['id'] ?? '';
-$token = $_GET['token'] ?? $_POST['token'] ?? '';
-if ($id == '' || $token == ''){
-    header("Location: index.php");
-    exit;
-}
-
-// conection
 $db = new Database();
 $con = $db->connect();
+$message = "";
 
-if (!verifyTokenRequest($id, $token, $con)){
-    header("Location: index.php");
+// Obtener id y token de la URL
+$id = $_GET['id'] ?? '';
+$token = $_GET['token'] ?? '';
+
+// Redirigir si no hay id o token
+if (empty($id) || empty($token)) {
+    header("Location: " .  getView('recuperar-contrasena'));
     exit;
 }
 
-$errors = [];
+// 1. Validar el token y la fecha de expiración
+$sql = $con->prepare("SELECT id FROM usuarios WHERE id = ? AND token_password_reset = ? AND password_reset_expire > NOW() LIMIT 1");
+$sql->execute([$id, $token]);
+$user = $sql->fetch(PDO::FETCH_ASSOC);
 
-if (!empty($_POST)){
-  $password = trim($_POST['password']);
-  $re_password = trim($_POST['re-password']);
+if ($user) {
+    $_SESSION['reset_user_id'] = $id;
+    $_SESSION['reset_token'] = $token;
+} else {
+    $message = "El enlace de restablecimiento es inválido o ha expirado. Por favor, solicita uno nuevo.";
+}
 
-  if (isNull([$id, $token, $password, $re_password])){
-    $errors[] = "Debe completar todos los campos";
-  }
-  if (!validatePassword($password, $re_password)){
-    $errors[] = "Las contraseñas no coinciden";
-  }
-    
-  if (count($errors) == 0){
-    $pass_hash = password_hash($password, PASSWORD_DEFAULT);
-    if (updatePassword($id, $pass_hash, $con)){
-        echo "Contraseña actualizada. <a href='login.php'>Iniciar sesión</a>";
-        exit;
-    }
-    else $errors[] = "No se pudo actualizar la contraseña. Intentalo de nuevo";
-  }
+$error = null;
+$confirmPassword = null;
+$password = null;
+
+if (isset($_SESSION['error_password'])) {
+    $error = $_SESSION['error_password'];
+    $password = $_SESSION['input_password'];
+    $confirmPassword = $_SESSION['input_confirm_password'];
+
+    unset($_SESSION['error_password']);
+    unset($_SESSION['input_password']);
+    unset($_SESSION['input_confirm_password']);
 }
 
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta charset="utf-8">
-  <meta name="keywords" content="">
-  <meta name="description" content="">
-  <title>Cambiar contraseña</title>
-  <link rel="stylesheet" href="styles/nicepage.css" media="screen">
-  <link rel="stylesheet" href="styles/basic.css">
-  <link rel="stylesheet" href="styles/register.css">
-  <link rel="stylesheet" href="styles/form.css">
-  <meta name="generator" content="">
-  <link id="u-theme-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Raleway:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Open+Sans:300,300i,400,400i,500,500i,600,600i,700,700i,800,800i">
-  <link id="u-page-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oswald:200,300,400,500,600,700|Lato:100,100i,300,300i,400,400i,700,700i,900,900i|Montserrat:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i|Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i">
-  <meta name="theme-color" content="#478ac9">
-  <meta property="og:title" content="Casa">
-  <meta property="og:type" content="website">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restablecer Contraseña - Drift Zone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="<?= SITE_URL; ?>/styles/basic.css">
 </head>
-<body data-home-page="Casa.html" data-home-page-title="Casa" class="u-body u-xl-mode" data-lang="es">
-  <header class="header">
-    <a href="index.php">
-      <img src="images/default-logo.png" alt="logo" class="header_logo">
-    </a>
-  </header>
-  <main class="container">
-    <h3 class="title">Cambiar contraseña</h3>
-    <div class="form-container">
-      <?php showMessages($errors) ?>
-      <form action="reset_password.php" method="post" autocomplete="off" class="login-form">
-        <input type="hidden" name="id" value="<?= $id; ?>">
-        <input type="hidden" name="token" value="<?= $token; ?>">
-        <div class="form_content">
-          <input type="password" name="password" id="password" class="form_content_input" required="">
-          <label for="password" class="form_content_title"><span>Nueva contraseña</span></label>
+
+<body class="bg-gray-950 text-gray-100">
+    <?php include "templates/header.php"; ?>
+
+    <main class="container mx-auto px-4 pt-[160px] pb-20 min-h-screen flex items-center justify-center">
+        <div class="max-w-md w-full bg-gray-900 rounded-lg shadow-xl p-8">
+            <?php if ($user) : ?>
+                <?php if ($error != null): ?>
+                    <div class="rounded-lg p-4 mb-6 bg-red-800 bg-opacity-30 text-red-300" role="alert">
+                        <p class="text-lg"><?= htmlspecialchars($error); ?></p>
+                    </div>
+                <?php endif; ?>
+                <h1 class="text-3xl font-bold text-center mb-6 header-title text-white">Restablecer Contraseña</h1>
+                <p class="text-center text-gray-400 mb-6">Ingresa tu nueva contraseña a continuación.</p>
+
+                <form action="<?= getView('actualizar-contrasena') ?>" method="post" id="resetPasswordForm">
+                    <div class="mb-6 relative">
+                        <label for="password" class="block text-gray-400 font-medium mb-2">Nueva Contraseña</label>
+                        <input type="password" id="password" name="password" <?php if ($password != null) echo "value='$password'" ?> required class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-100 placeholder-gray-400 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 pr-10">
+                        <span class="password-toggle absolute inset-y-0 right-0 top-[31px] pr-3 flex items-center cursor-pointer text-gray-400 hover:text-white">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="mb-6 relative">
+                        <label for="cPassword" class="block text-gray-400 font-medium mb-2">Confirmar Contraseña</label>
+                        <input type="password" id="cPassword" name="cPassword" <?php if ($confirmPassword != null) echo "value='$confirmPassword'" ?> required class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-100 placeholder-gray-400 focus:ring-1 focus:ring-pink-500 focus:border-pink-500 pr-10">
+                        <span class="password-toggle absolute inset-y-0 right-0 top-[31px] pr-3 flex items-center cursor-pointer text-gray-400 hover:text-white">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    <button type="submit" id="submitBtn" class="w-full px-6 py-3 font-bold rounded-full neon-box-shadow gradient-neon-pink hover:gradient-neon-btn transition-colors duration-200">
+                        Actualizar Contraseña
+                    </button>
+                </form>
+
+            <?php else: ?>
+                <div class="rounded-lg p-4 mb-6 bg-red-800 bg-opacity-30 text-red-300" role="alert">
+                    <p class="font-bold text-lg mb-2">Error de Enlace</p>
+                    <p><?= htmlspecialchars($message); ?></p>
+                </div>
+                <a href="<?= getView('recuperar-contrasena') ?>" class="w-full text-center block px-6 py-3 font-bold rounded-full neon-box-shadow gradient-neon-pink hover:gradient-neon-btn transition-colors duration-200">
+                    Solicitar nuevo enlace
+                </a>
+            <?php endif; ?>
         </div>
-        <div class="form_content">
-          <input type="password" name="re-password" id="re-password" class="form_content_input" required="">
-          <label for="re-password" class="form_content_title"><span>Repetir contraseña</span></label>
-        </div>
-        <div class="form_content-btn">
-          <button type="submit" class="form_content_btn">Continuar</button>
-        </div>
-      </form>
-    </div>
-    <div class="other">
-        <a href="login.php" class="other_link">iniciar sesión</a></p>
-    </div>
-  </main>
-  <?php require "config/footer.php"; ?>
+    </main>
+
+    <?php include "templates/footer.php"; ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const passwordToggles = document.querySelectorAll('.password-toggle');
+
+            passwordToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const input = toggle.previousElementSibling;
+                    const icon = toggle.querySelector('i');
+
+                    // Toggle the type attribute
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+
+                    // Toggle the eye icon
+                    icon.classList.toggle('fa-eye');
+                    icon.classList.toggle('fa-eye-slash');
+                });
+            });
+        });
+    </script>
+
 </body>
+
 </html>

@@ -1,0 +1,105 @@
+/* vars */
+:root {
+  --color-purple: #4f46e5;
+}
+
+.nav-card {
+  background-color: white;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.active-link {
+  color: var(--color-purple);
+}
+
+.body-with-fixed-header {
+  padding-top: 6rem;
+}
+
+/* Estilos para el menú desplegable con position: fixed */
+.mobile-nav-menu {
+  transition: transform 0.3s ease-in-out;
+  transform: translateX(100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-color: white;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  z-index: 40;
+  overflow-y: auto;
+}
+
+.mobile-nav-menu_exit {
+  width: 100%;
+  text-align: right;
+  padding: 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mobile-nav-menu_exit p {
+  color: var(--color-purple);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.mobile-nav-menu_exit i {
+  color: #4b5563;
+  font-size: 20px;
+  padding: 5px;
+}
+
+.mobile-nav-menu_exit i:hover {
+  color: var(--color-purple);
+}
+
+.mobile-nav-menu.show {
+  transform: translateX(0);
+}
+
+.mobile-nav-menu ul {
+  border-top: 1px solid #e5e7eb;
+}
+
+.mobile-nav-menu ul li a {
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+  transition: background-color 0.15s ease-in-out;
+  color: #4b5563;
+}
+
+.mobile-nav-menu ul li a:hover {
+  background-color: #f3f4f6;
+  color: var(--color-purple);
+}
+
+.mobile-nav-menu ul li:last-child a {
+  border-bottom: none;
+}
+
+.mobile-nav-menu ul li a.active-link {
+  color: var(--color-purple);
+}
+
+/* Media query para ocultar el menú desplegable en pantallas grandes */
+@media (min-width: 1450px) {
+  .mobile-nav-menu {
+    display: none;
+  }
+}
+
+
+/* Estilos para el scroll horizontal con drag and drop */
+.draggable-table-container.drag-on {
+  cursor: grab;
+  user-select: none;
+}
+
+.draggable-table-container.drag-on.active-drag {
+  cursor: grabbing;
+}

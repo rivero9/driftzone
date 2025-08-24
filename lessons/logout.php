@@ -1,12 +1,21 @@
 <?php
 
-require "../config/config.php";
-require "client_functions.php";
+require "config/config.php";
 
-if (isset($_GET['user_id'])){
-    $user_id = $_GET['user_id'];
-    logout($user_id);
-    header("Location: ../index.php");
+// Deshacer todas las variables de sesión
+$_SESSION = array();
+
+if (ini_get("session.use_cookies")) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000,
+        $params["path"], $params["domain"],
+        $params["secure"], $params["httponly"]
+    );
 }
 
-?>
+// Finalmente, destruir la sesión.
+session_destroy();
+
+header("Location: " . getView(''));
+
+exit;

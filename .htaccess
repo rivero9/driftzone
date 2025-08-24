@@ -1,0 +1,14 @@
+Options -Indexes
+
+RewriteEngine On
+RewriteBase /driftzone/
+
+# Excepción para la carpeta 'admin/'.
+RewriteCond %{REQUEST_URI} !^/driftzone/admin/
+
+# Ignorar archivos y directorios reales.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Redirige todo lo demás a router.php.
+RewriteRule ^(.*)$ router.php [L,QSA]
